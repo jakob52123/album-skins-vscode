@@ -1,12 +1,46 @@
-# 专辑皮肤 Album Skins · VS Code
+# 专辑皮肤 Album Skins
 
-把专辑封面变成 VS Code 主题。内置 16 张周杰伦专辑，每张深浅各一套；也能搜任意歌手的任意专辑（中文就行，歌名也能搜），从封面自动取色生成主题。每天自动换一张，右下角显示今天的专辑名；还可以在窗口右侧显示一张往左渐隐的专辑封面。
+把专辑封面变成编辑器和 AI 编程工具的主题，支持 VS Code、Cursor、Antigravity IDE、T3 Code、Orca。内置 16 张周杰伦专辑，每张深浅各一套；也能搜任意歌手的任意专辑（中文就行，歌名也能搜），从封面自动取色生成主题。每天自动换一张，右下角显示今天的专辑名；还可以在窗口右侧显示一张往左渐隐的专辑封面。
 
 ![16 张内置专辑的浅色与深色配色](docs/palettes.png)
 
 内置专辑：Jay · 范特西 · 八度空间 · 叶惠美 · 七里香 · 11月的萧邦 · 依然范特西 · 我很忙 · 魔杰座 · 跨时代 · 惊叹号 · 十二新作 · 哎呦，不错哦 · 周杰伦的床边故事 · 最伟大的作品 · 太阳之子
 
-## 功能
+## 用在其他工具里
+
+同一份专辑配色和渐隐封面，可以用命令行装进下面这些工具。需要 Node 20 以上，不用装依赖；装进 VS Code 系编辑器时会用 `npx` 临时下载打包工具。
+
+| 工具 | 工具名 | 配色 | 封面背景 | 说明 |
+|---|---|---|---|---|
+| T3 Code | `t3code` | ✓ | ✓ | 面板或命令切换专辑，深浅跟随 T3 Code 的外观设置 |
+| Orca | `orca` | ✓ 含终端 16 色 | ✓ | 装成纯数据插件，设置一次后用面板或命令切换专辑 |
+| Cursor / Antigravity IDE / Windsurf / VS Code | `cursor` `antigravity` `windsurf` `vscode` | ✓ | 需 background 扩展 | 装的就是本扩展，功能同下文 |
+
+最省事的是网页面板：macOS 上双击 `专辑皮肤.command`，或运行 `node cli.js ui`。搜歌手、专辑名或歌名，点「添加」就会同步到已装的 T3 Code 和 Orca，再点「用在 T3 Code」「用在 Orca」切换，已经打开的窗口会直接变。
+
+```sh
+git clone https://github.com/jakob52123/album-skins-vscode && cd album-skins-vscode
+node cli.js ui                                 # 打开网页面板
+node cli.js targets                            # 看本机装了哪些工具
+node cli.js install t3code --album 范特西       # 装进 T3 Code 并切到这张
+node cli.js use t3code 七里香                   # 换一张
+node cli.js install orca                       # 装进 Orca，第一次要生成封面，约半分钟
+node cli.js use orca 跨时代                     # 换掉 Orca 的「当前专辑」
+node cli.js add 林俊杰 江南                     # 搜专辑，再加 --pick 序号 添加
+node cli.js uninstall t3code                   # 卸载
+```
+
+- **T3 Code**：封面不透明度默认深色 0.30、浅色 0.22，用 `install t3code --opacity 0.4` 调整（0.05–0.6）。
+- **Orca**：第一次装好后，在 Orca 设置里做两步，以后换专辑不用再进设置：
+  1. 搜「背景不透明度」，从 1 改成 0.75。默认的 1 会让 Orca 完全不画封面。
+  2. 界面主题和终端配色都选「专辑皮肤 · 当前专辑」，深浅各选一次。也可以直接选某张专辑，那样就固定不变。
+- **Orca 的封面范围**：封面从聊天栏和终端下面透出来；侧边栏和文档栏是 Orca 自己画的不透明底色，不会有封面。聊天栏最多透 20%，这是 Orca 的限制。
+- **专辑数量**：内置加自己加的一共最多 31 张，受 Orca 单个插件的主题数限制。内置的也能移除，搜回来就恢复。数据存在 `~/.album-skins/`，和 VS Code 扩展里添加的专辑互不相通。
+- 两个工具用的都是官方的主题接口，不修改应用文件。卸载只删本项目写入的主题。
+
+要支持新工具，在 `targets/` 加一个适配器文件并登记到 `targets/index.js`，接口说明写在那个文件开头。
+
+## VS Code 扩展的功能
 
 - **32 个内置主题**：配色是看着每张专辑的封面手调的，界面、代码高亮、终端 16 色、括号彩虹色都覆盖到，也给 [Error Lens](https://marketplace.visualstudio.com/items?itemName=usernamehw.errorlens) 配了色。代码文字与背景的对比度不低于 4.5:1（WCAG AA），注释不低于 3.2:1。
 - **添加任意专辑**：边打边搜，歌手、专辑名、歌名都行，中文、昵称也认（「霉霉」「林俊杰」「晴天」）；搜歌名会列出收录这首歌的专辑（走 Apple iTunes 公开接口），选中后用封面自动取色，生成深浅两套配色，先预览再决定保不保留。最多 10 张。
@@ -23,7 +57,7 @@
 2. 在 VS Code 的扩展面板点右上角「…」，选「从 VSIX 安装…」（Install from VSIX…）；或者在终端运行：
 
    ```sh
-   code --install-extension album-skins-2.2.0.vsix
+   code --install-extension album-skins-2.3.0.vsix
    ```
 
 装好后会自动切到今天的专辑。
@@ -87,7 +121,7 @@
 
 ```sh
 node build.js                        # 重新生成 themes/、albums.json、package.json、docs/palettes.svg
-node --test lib/                     # 对比度、取色、构建产物检查
+node --test lib/*.test.js            # 对比度、取色、构建产物检查
 npx @vscode/vsce package             # 打包成 .vsix
 ```
 

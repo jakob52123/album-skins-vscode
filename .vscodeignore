@@ -6,3 +6,12 @@ docs/**
 __pycache__/**
 previous-background.json
 .gitignore
+dist/**
+cli.js
+targets/**
+lib/library.js
+lib/cover.js
+lib/apply.js
+lib/panel.js
+lib/panel.html
+*.command
