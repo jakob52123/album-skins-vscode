@@ -11,7 +11,8 @@ cli.js
 targets/**
 lib/library.js
 lib/cover.js
-lib/apply.js
+lib/message.js
 lib/panel.js
+lib/panel-actions.js
 lib/panel.html
 *.command

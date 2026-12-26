@@ -1,0 +1,29 @@
+{
+  "manifestVersion": 2,
+  "id": "album-skins-panel",
+  "name": "专辑皮肤 · 侧边栏面板",
+  "version": "0.0.0",
+  "description": "在 Orca 侧边栏里搜专辑、点封面换主题。",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.274"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "albums",
+        "title": "专辑皮肤",
+        "entry": "panel.html",
+        "ui": "html",
+        "icon": {
+          "path": "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+          "mode": "stroke"
+        }
+      }
+    ]
+  },
+  "capabilities": []
+}

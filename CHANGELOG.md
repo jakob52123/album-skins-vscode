@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.4.0
+
+- Orca now lists a single "专辑皮肤" theme (a dark/light pair) instead of two entries per album. If you had selected one specific album in Orca, click "Use" on the plugin card once.
+- Add an Orca sidebar panel: search any album and click a cover to switch, without leaving Orca. It runs code, so Orca asks you to approve it on first install.
+- Orca shows the whole cover at the same size as T3 Code, fading out to the left, with contrast and color tuned per cover so faces and titles stay recognizable.
+- The web panel (`cli.js ui`) is now for T3 Code only and shares the simplified search-and-click page.
+- Up to 32 albums. Removing an album no longer changes a tool that is using it; it stays until you switch.
+- First install into Orca prepares only the album in use (about 2 s instead of 30 s).
+- Network requests and external commands now time out, with readable messages when offline.
+- Fix built-in albums becoming unselectable when an added album has the same name as their id (e.g. "Fantasy").
+- Fix `export` clearing a non-empty directory, and uninstall removing T3 Code themes the user had named `album-*`.
+
 ## 2.3.0
 
 - Add a command line tool (`cli.js`) that installs the same album palettes and fading covers into T3 Code and Orca.

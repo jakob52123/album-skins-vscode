@@ -12,30 +12,35 @@
 
 | 工具 | 工具名 | 配色 | 封面背景 | 说明 |
 |---|---|---|---|---|
-| T3 Code | `t3code` | ✓ | ✓ | 面板或命令切换专辑，深浅跟随 T3 Code 的外观设置 |
-| Orca | `orca` | ✓ 含终端 16 色 | ✓ | 装成纯数据插件，设置一次后用面板或命令切换专辑 |
+| T3 Code | `t3code` | ✓ | ✓ | 在网页里换专辑，深浅跟随 T3 Code 的外观设置 |
+| Orca | `orca` | ✓ 含终端 16 色 | ✓ | 在 Orca 侧边栏里换专辑，深浅成对 |
 | Cursor / Antigravity IDE / Windsurf / VS Code | `cursor` `antigravity` `windsurf` `vscode` | ✓ | 需 background 扩展 | 装的就是本扩展，功能同下文 |
 
-最省事的是网页面板：macOS 上双击 `专辑皮肤.command`，或运行 `node cli.js ui`。搜歌手、专辑名或歌名，点「添加」就会同步到已装的 T3 Code 和 Orca，再点「用在 T3 Code」「用在 Orca」切换，已经打开的窗口会直接变。
+搜歌手、专辑名或歌名，点封面就换上，已经打开的窗口会直接变：
+
+- **Orca**：点右侧栏的音符图标。
+- **T3 Code**：它没有侧边栏接口，用网页。macOS 上双击 `专辑皮肤.command`，或运行 `node cli.js ui`。
+
+也可以全用命令：
 
 ```sh
 git clone https://github.com/jakob52123/album-skins-vscode && cd album-skins-vscode
-node cli.js ui                                 # 打开网页面板
 node cli.js targets                            # 看本机装了哪些工具
 node cli.js install t3code --album 范特西       # 装进 T3 Code 并切到这张
 node cli.js use t3code 七里香                   # 换一张
-node cli.js install orca                       # 装进 Orca，第一次要生成封面，约半分钟
-node cli.js use orca 跨时代                     # 换掉 Orca 的「当前专辑」
+node cli.js install orca                       # 装进 Orca，照它的提示做完首次设置
+node cli.js use orca 跨时代                     # 换 Orca 的专辑，深浅一起换
 node cli.js add 林俊杰 江南                     # 搜专辑，再加 --pick 序号 添加
 node cli.js uninstall t3code                   # 卸载
 ```
 
 - **T3 Code**：封面不透明度默认深色 0.30、浅色 0.22，用 `install t3code --opacity 0.4` 调整（0.05–0.6）。
-- **Orca**：第一次装好后，在 Orca 设置里做两步，以后换专辑不用再进设置：
-  1. 打开「插件」，在「专辑皮肤 Album Skins」卡片上点「使用」，界面主题和终端配色会换成「专辑皮肤 · 当前专辑」。哪一项没跟着变，就到「外观」里手动选。想固定用某一张，也在「外观」里选那张专辑。
-  2. 搜「背景不透明度」，从 1 改成 0.75，**再按回车**。不按回车或点到别处就直接关掉设置，数值不会保存。默认的 1 会让 Orca 完全不画封面。
+- **Orca 的首次设置**：侧边栏面板带代码（联网搜专辑、更新主题），第一次装要你运行它打印的那条批准命令。然后在 Orca 设置里改两处，以后不用再进设置：
+  1. 搜「背景不透明度」，改成 0.75，**再按回车**。不按回车就关掉设置，数值不会保存；默认的 1 会让 Orca 完全不画封面。
+  2. 打开「插件」，在「专辑皮肤」卡片上点「使用」，深浅主题和终端配色一起换好。终端配色没跟着变的话，到「外观」里手动选「专辑皮肤」。
 - **Orca 的封面范围**：封面从聊天栏和终端下面透出来；侧边栏和文档栏是 Orca 自己画的不透明底色，不会有封面。聊天栏最多透 20%，这是 Orca 的限制。
-- **专辑数量**：内置加自己加的一共最多 31 张，受 Orca 单个插件的主题数限制。内置的也能移除，搜回来就恢复。数据存在 `~/.album-skins/`，和 VS Code 扩展里添加的专辑互不相通。
+- **专辑数量**：内置加自己加的一共最多 32 张，这是 T3 Code 的上限。内置的也能移除，搜回来就恢复；移除时哪个工具正在用它，会用到你换下一张为止。数据存在 `~/.album-skins/`，和 VS Code 扩展里添加的专辑互不相通。
+- **更新**：`git pull` 之后重跑一次 `node cli.js install all`，侧边栏面板才会用上新版。
 - 两个工具用的都是官方的主题接口，不修改应用文件。卸载只删本项目写入的主题。
 
 要支持新工具，在 `targets/` 加一个适配器文件并登记到 `targets/index.js`，接口说明写在那个文件开头。
@@ -57,7 +62,7 @@ node cli.js uninstall t3code                   # 卸载
 2. 在 VS Code 的扩展面板点右上角「…」，选「从 VSIX 安装…」（Install from VSIX…）；或者在终端运行：
 
    ```sh
-   code --install-extension album-skins-2.3.0.vsix
+   code --install-extension album-skins-2.4.0.vsix
    ```
 
 装好后会自动切到今天的专辑。

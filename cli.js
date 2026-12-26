@@ -5,14 +5,14 @@ const fs = require('fs');
 const path = require('path');
 const itunes = require('./lib/itunes');
 const library = require('./lib/library');
-const { context, refresh, installAll, message } = require('./lib/apply');
+const message = require('./lib/message');
 const { startPanel } = require('./lib/panel');
 const targets = require('./targets');
 const { version } = require('./package.json');
 
 const HELP = `专辑皮肤 Album Skins ${version}
 
-  node cli.js ui                            打开网页面板：搜专辑、添加、切换（最省事）
+  node cli.js ui                            打开 T3 Code 的换专辑网页（Orca 在它自己的侧边栏里换）
   node cli.js targets                       看支持哪些工具、本机装了哪些
   node cli.js install <工具> [--album 专辑]  装进某个工具（all = 本机所有 T3 Code / Orca）
   node cli.js use <工具> <专辑>              切换专辑（T3 Code、Orca）
@@ -48,27 +48,52 @@ function findTarget(id) {
   return target;
 }
 
+function saveOpacity(value) {
+  const opacity = Number(value);
+  if (!(opacity >= 0.05 && opacity <= 0.6)) throw new Error('--opacity 要填 0.05 到 0.6 之间的数字');
+  library.saveStore({ opacity });
+}
+
+async function installAll(album) {
+  const found = targets.filter((t) => t.use && t.detect());
+  if (!found.length) throw new Error('本机没找到 T3 Code 或 Orca');
+  const lines = [];
+  for (const target of found) {
+    try { lines.push(`[${target.title}] ${await target.install(album)}`); } catch (error) { lines.push(`[${target.title}] 没装上：${message(error)}`); }
+  }
+  return lines.join('\n');
+}
+
+/** 专辑库已经改好了，工具没跟上只说明，不当成整个命令失败。 */
+async function sync(done) {
+  const lines = [done];
+  for (const target of targets) {
+    try { await target.sync?.(); } catch (error) { lines.push(`${target.title} 没同步上：${message(error)}`); }
+  }
+  return lines.join('\n');
+}
+
 async function main() {
   const { args: [command, first, ...rest], flags } = parse(process.argv.slice(2));
   if (!command || command === 'help' || flags.help) return HELP;
+  if (flags.opacity !== undefined) saveOpacity(flags.opacity);
   switch (command) {
     case 'targets':
       return targets.map((t) => `${t.id.padEnd(12)}${t.title.padEnd(18)}${t.detect() ? '已安装' : '没找到'}`).join('\n');
     case 'list':
       return library.loadAlbums().map((a) => `${a.slug.padEnd(22)}${a.artist} · ${a.title}${a.year ? ` ${a.year}` : ''}`).join('\n');
     case 'install': {
-      if (first === 'all') return installAll(await context(flags));
+      const album = flags.album && library.findAlbum(library.loadAlbums(), flags.album);
+      if (first === 'all') return installAll(album);
       const target = findTarget(first);
       if (!target.detect()) throw new Error(`本机没找到 ${target.title}`);
-      return target.install(target.installed ? await context(flags) : {}); // 编辑器装的是扩展，用不到封面
+      return target.install(album);
     }
     case 'use': {
       const target = findTarget(first);
       if (!target.use) throw new Error(`${target.title} 不能用命令切换主题，请在它的设置里选`);
       const album = library.findAlbum(library.loadAlbums(), need(rest.join(' '), '专辑名'));
-      const shared = await context(flags);
-      if (flags.opacity !== undefined) return target.install({ ...shared, album }); // 改了不透明度要重新生成主题
-      return target.use(album, shared);
+      return flags.opacity === undefined ? target.use(album) : target.install(album); // 改了不透明度要重新生成主题
     }
     case 'uninstall':
       return findTarget(first).uninstall();
@@ -76,7 +101,7 @@ async function main() {
       const dir = path.resolve(need(rest[0], '输出目录'));
       const target = findTarget(first);
       if (fs.existsSync(dir) && fs.readdirSync(dir).length) throw new Error(`${dir} 不是空目录，换一个新目录，免得覆盖里面的文件`);
-      target.build(dir, target.installed ? await context(flags) : {});
+      await target.build(dir);
       return `已生成到 ${dir}`;
     }
     case 'add': {
@@ -87,21 +112,24 @@ async function main() {
         return `${found.map((a, i) => `${String(i + 1).padStart(2)}. ${a.artist} · ${a.title}${a.year ? ` ${a.year}` : ''}${a.song ? `（含《${a.song}》）` : ''}`).join('\n')}\n\n加上 --pick 序号 添加其中一张`;
       }
       const album = await library.addAlbum(found[index - 1]);
-      return [`已添加《${album.title}》。`, ...await refresh()].join('\n');
+      return sync(`已添加《${album.title}》。`);
     }
     case 'remove': {
       const album = library.findAlbum(library.loadAlbums(), need([first, ...rest].filter(Boolean).join(' '), '专辑名'));
       library.removeAlbum(album.slug);
-      return [`已移除《${album.title}》。`, ...await refresh()].join('\n');
+      return sync(`已移除《${album.title}》。`);
     }
-    case 'ui':
-      return `面板已打开：${await startPanel()}\n用完按 Ctrl+C 关掉。`;
+    case 'ui': {
+      const target = findTarget('t3code');
+      if (!target.detect()) throw new Error('本机没找到 T3 Code。Orca 不用网页，点它右侧栏的音符图标');
+      return `已打开：${await startPanel(target)}\n用完按 Ctrl+C 关掉。`;
+    }
     default:
       throw new Error(`不认识的命令：${command}`);
   }
 }
 
 main().then((text) => console.log(text)).catch((error) => {
-  console.error(`出错了：${error.rateLimited ? 'iTunes 限流，过几分钟再试' : message(error)}`);
+  console.error(`出错了：${message(error)}`);
   process.exit(1);
 });
